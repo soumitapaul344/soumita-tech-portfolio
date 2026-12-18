@@ -76,25 +76,38 @@ const pointer = (el, area = el) => { const p = { x: 0, y: 0, in: false, moved: 0
   window.App.on(upd); upd();
 }
 
-/* ============ HaorGrix: water. The pointer leaves ripples, and rain keeps it moving ============ */
+/* ============ HaorGrix: slow open water. The pointer leaves soft rings ============ */
 {
-  const el = $('[data-scene=haor]'), sec = el.closest('section'), cv = $('canvas', el); let gw = 0, gh = 0, a, b, buf, bx, im, s, lastRain = 0, shown = false;
-  const grid = () => { gw = Math.min(170, Math.round(s.w / 7)); gh = Math.round(gw * s.h / s.w); a = new Float32Array(gw * gh); b = new Float32Array(gw * gh); buf = document.createElement('canvas'); buf.width = gw; buf.height = gh; bx = buf.getContext('2d'); im = bx.createImageData(gw, gh); };
-  s = fit(cv, grid);
-  const drop = (x, y, r = 2, f = 220) => { const gx = Math.round(x / s.w * gw), gy = Math.round(y / s.h * gh); for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const X = gx + i, Y = gy + j; if (X > 0 && Y > 0 && X < gw - 1 && Y < gh - 1 && i * i + j * j <= r * r) a[Y * gw + X] += f * (1 - Math.hypot(i, j) / (r + 1)); } };
-  let px = -1, py = -1; sec.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; if (px >= 0 && Math.hypot(x - px, y - py) > 6) drop(x, y, 2, 90); px = x; py = y; run.kick(); });
-  sec.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(); drop(e.clientX - r.left, e.clientY - r.top, 5, 900); });
-  window.App.splash = () => { const n = narrow() ? 2 : 4; for (let i = 0; i < n; i++) drop(rand(s.w * .45, s.w * .95), rand(s.h * .2, s.h * .85), narrow() ? 3 : 4, narrow() ? 260 : 480); };
-  const run = live(el, now => {
-    if (!a) return; const { x, w, h } = s;
-    if (!shown) { shown = true; drop(w * .5, 6, 6, 1600); }
-    if (!still && now - lastRain > 700) { lastRain = now; drop(rand(w * .35, w), rand(0, h), 2, rand(120, 260)); }
-    const steps = still ? 0 : 2; for (let n = 0; n < steps; n++) { for (let y = 1; y < gh - 1; y++) for (let i = y * gw + 1, e = y * gw + gw - 1; i < e; i++) b[i] = ((a[i - 1] + a[i + 1] + a[i - gw] + a[i + gw]) / 2 - b[i]) * .984; [a, b] = [b, a]; }
-    const d = im.data; for (let y = 0; y < gh; y++) for (let i = 0; i < gw; i++) { const k = y * gw + i, dx = (a[k + 1] || 0) - (a[k - 1] || 0), dy = (a[k + gw] || 0) - (a[k - gw] || 0), l = clamp((dx + dy) * .02 + .0, -1, 1), g = clamp(Math.abs(a[k]) * .006); const o = k * 4;
-      d[o] = 11 + 40 * Math.max(0, l) + 60 * g; d[o + 1] = 16 + 224 * Math.max(0, l) * .9 + 120 * g; d[o + 2] = 54 + 166 * Math.max(0, l) + 110 * g; d[o + 3] = 255; }
-    bx.putImageData(im, 0, 0); x.imageSmoothingEnabled = true; x.drawImage(buf, 0, 0, w, h);
-    const st = Math.max(14, Math.round(w / 70)); for (let y = st / 2; y < h; y += st) for (let X = st / 2; X < w; X += st) { const k = Math.round(y / h * gh) * gw + Math.round(X / w * gw), v = Math.abs(a[k] || 0); x.fillStyle = `rgba(51,240,220,${Math.min(.85, .1 + v * .012)})`; const z = 1.2 + Math.min(3, v * .03); x.fillRect(X - z / 2, y - z / 2, z, z); }
-  });
+  const el = $('[data-scene=haor]'), sec = el.closest('section'), cv = $('canvas', el), gl = cv.getContext('webgl', { antialias: false, alpha: false }), MAX = 12, drops = new Float32Array(MAX * 4); let n = 0, u = {}, t0 = performance.now(), W = 0, H = 0, lastRain = 0, px = -1, py = -1;
+  const FRAG = `precision highp float; uniform vec2 res; uniform float t; uniform vec4 drop[${MAX}];
+  float hash(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
+  /* many small wave trains; each one pushes the next along, which gives rounded troughs and narrow crests like real water */
+  float sea(vec2 p){ float f = 1., sp = .5, w = 1., sum = 0., tot = 0., a = .35; for (int i = 0; i < 11; i++) { vec2 d = vec2(sin(a) * .9 + .25, cos(a)); float x = dot(d, p) * f + t * sp, v = exp(sin(x) - 1.), g = v * cos(x); p -= d * g * w * .3; sum += v * w; tot += w; w *= .78; f *= 1.2; sp *= 1.07; a += 1232.4; } return sum / tot; }
+  float rings(vec2 px){ float h = 0.; for (int i = 0; i < ${MAX}; i++) { vec4 d = drop[i]; float a = t - d.z; if (a < 0. || a > 6. || d.w <= 0.) continue; float r = length(px - d.xy), f = r - a * 105., w = 34. + a * 26.; h += sin(f * .085) * exp(-f * f / (w * w)) * exp(-a * .75) * smoothstep(0., .25, a) * d.w; } return h; }
+  float at(vec2 px, float s){ return sea(px / s * vec2(2.1, 4.4)) * 1.25 + rings(px) * .11; }
+  void main(){
+    vec2 px = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y); float s = clamp(res.x * .3, 210., 480.), e = 2.5;
+    float h = at(px, s); vec2 g = vec2(at(px + vec2(e, 0.), s) - h, at(px + vec2(0., e), s) - h) * s / e;
+    vec3 N = normalize(vec3(-g * .55, 1.)); float lit = max(0., dot(N, normalize(vec3(-.35, -.78, .52)))), crest = smoothstep(.6, .98, lit), body = smoothstep(.1, .95, lit);
+    vec3 c = mix(vec3(.036, .052, .185), vec3(.05, .115, .29), body); c = mix(c, vec3(.1, .47, .56), crest * .62); c += vec3(.2, .94, .86) * pow(crest, 4.) * .2;
+    vec2 grid = abs(mod(px, 27.) - 13.5); c += vec3(.2, .94, .86) * (1. - step(1.1, max(grid.x, grid.y))) * (.1 + crest * .4);
+    c += (hash(px + fract(t)) - .5) / 255.; gl_FragColor = vec4(c, 1.);
+  }`;
+  if (gl) {
+    const sh = (k, src) => { const o = gl.createShader(k); gl.shaderSource(o, src); gl.compileShader(o); return o; }, pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(pr);
+    if (gl.getProgramParameter(pr, gl.LINK_STATUS)) {
+      gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); ['res', 't', 'drop'].forEach(k => u[k] = gl.getUniformLocation(pr, k));
+      const now = () => (performance.now() - t0) / 1000 + 20, paint = () => { gl.uniform1f(u.t, now()); gl.uniform4fv(u.drop, drops); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+      const drop = (x, y, f) => { drops.set([x, y, now(), f], n * 4); n = (n + 1) % MAX; };
+      new ResizeObserver(() => { const w = cv.clientWidth, h = cv.clientHeight; if (!w || (w === W && h === H)) return; W = w; H = h; cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); gl.uniform2f(u.res, w, h); paint(); }).observe(cv);
+      if (!still) {
+        sec.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; if (px < 0 || Math.hypot(x - px, y - py) > 90) { if (px >= 0) drop(x, y, .5); px = x; py = y; } });
+        sec.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(); drop(e.clientX - r.left, e.clientY - r.top, 1.5); });
+        window.App.splash = () => { for (let i = 0; i < 3; i++) setTimeout(() => drop(rand(W * .45, W * .95), rand(H * .25, H * .8), 1.1), i * 260); };
+        live(el, ms => { if (!W) return; if (ms - lastRain > 3400) { lastRain = ms; drop(rand(0, W), rand(0, H), .7); } paint(); });
+      }
+    }
+  }
 }
 
 /* ============ Research: a graph you can pull around; one poisoned fact spreads along the links ============ */

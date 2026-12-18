@@ -95,7 +95,28 @@ section{--e:1}
 
 /* HaorGrix: water under the text */
 #haorgrix{display:block;padding:0}
-#haorgrix .col{background:linear-gradient(90deg,var(--deep) 60%,transparent);padding:4rem 3rem 9vh clamp(1.1rem,4vw,3.5rem);width:min(58%,48rem)}
+/* projects: a folded sheet of four cards */
+.deck{position:relative;z-index:2;padding:8vh clamp(1.1rem,4vw,3.5rem) 12vh}
+.deck-head{display:grid;gap:.4rem;margin-bottom:clamp(1.4rem,4vh,2.6rem)}
+.deck-head h3{margin:0;font-size:clamp(1.9rem,3.2vw,3.4rem);font-weight:820;letter-spacing:-.035em;line-height:1}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1.2rem}
+.pc{position:relative;display:grid;grid-template-rows:auto 1fr;background:var(--c);color:var(--t);--shade:0}
+.pc::before{content:'';position:absolute;inset:0;z-index:1;background:var(--ink);opacity:var(--shade);pointer-events:none}
+.pc.edu{--c:var(--paper);--t:var(--ink)}.pc.haor{--c:var(--cyan);--t:var(--ink)}.pc.flow{--c:var(--volt);--t:#fff}.pc.forge{--c:#FFC2DC;--t:var(--ink)}
+.pc canvas{display:block;width:100%;height:clamp(150px,25svh,260px)}
+.pc>div{display:flex;flex-direction:column;align-items:flex-start;gap:.7rem;padding:1.3rem 1.4rem 1.5rem}
+.pc h3{margin:0;font-size:1.7rem;font-weight:800;letter-spacing:-.03em;line-height:1}
+.pc p{font-size:1rem;line-height:1.5}
+.pc small{font-size:.88rem;font-weight:600}
+.pc a,.pc span{margin-top:auto;padding-top:.5rem;font-weight:700}
+.pc a::after{content:'';position:absolute;inset:0;z-index:2}
+.pc a:focus-visible{outline:none}.pc:has(a:focus-visible){outline:3px solid #fff;outline-offset:4px}
+.deck.rise .pc{transform-origin:50% 100%;will-change:transform}
+.deck.fold{height:260vh;padding-top:0;padding-bottom:0}
+.fold .deck-pin{position:sticky;top:0;height:100svh;padding-top:var(--top);display:flex;flex-direction:column;justify-content:center}
+.fold .cards{display:block;position:relative;height:min(64svh,36rem);perspective:none;transform-style:preserve-3d}
+.fold .deck-pin{perspective:1700px;perspective-origin:50% 45%}
+.fold .pc{position:absolute;left:0;top:0;width:min(21.5vw,27rem);height:100%;transform-origin:0 50%;will-change:transform}
 #haorgrix .stage canvas{position:sticky;top:0;height:100svh}
 /* opening: the company website scrolls in a window, then its tiles turn over into my team page */
 .hg{position:relative;z-index:2}
@@ -177,7 +198,6 @@ h1.drawn,h2.drawn{-webkit-text-fill-color:transparent;color:var(--fg)}
   .col,#skintheory .col,#haorgrix .col{width:100%;margin:0;padding:0;background:none}
   .hg article{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:1.2rem;padding:calc(var(--top) + 1rem) 1.1rem 1rem}
   .hg-pic{order:0;height:40svh;flex:none}.hg-text{gap:.9rem}.hg.lit{height:440vh}
-  #haorgrix .col{background:rgb(11 16 54/.72);padding:1.4rem 1.1rem 4rem}
   h1{font-size:clamp(3rem,17vw,8rem)}h2{font-size:clamp(2.5rem,13vw,5.5rem)}
   #skintheory{height:auto}
   #skintheory .pin{position:relative;height:auto;display:block;padding:calc(var(--top) + 1rem) 1.1rem 4.5rem}
