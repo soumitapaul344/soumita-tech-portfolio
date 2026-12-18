@@ -142,59 +142,6 @@ const pointer = (el, area = el) => { const p = { x: 0, y: 0, in: false, moved: 0
   }, () => { if (!born) born = performance.now(); });
 }
 
-/* ============ Projects: each project shows how it works ============ */
-{
-  const el = $('[data-scene=projects]'), cv = $('canvas', el); let s = fit(cv), pick = 'compiler', t0 = performance.now();
-  $$('[data-pick]').forEach(a => { const b = $('button', a); b.setAttribute('aria-expanded', a.classList.contains('on')); b.addEventListener('click', () => { if (pick === a.dataset.pick) return; pick = a.dataset.pick; t0 = performance.now(); $$('[data-pick]').forEach(z => { z.classList.toggle('on', z === a); $('button', z).setAttribute('aria-expanded', z === a); }); cv.classList.add('swap'); cv.offsetWidth; cv.classList.remove('swap'); run.kick(); }); });
-
-  /* compiler: code is read into tokens, then built into a tree */
-  const SRC = 'যোগফল = ক + খ × ২', TOK = [['যোগফল', 'name'], ['=', 'sign'], ['ক', 'name'], ['+', 'sign'], ['খ', 'name'], ['×', 'sign'], ['২', 'number']];
-  const TREE = [[.5, 0, -1], [.24, 1, 0], [.72, 1, 0], [.52, 2, 2], [.88, 2, 2], [.74, 3, 4], [1, 3, 4]], ORDER = [1, 0, 3, 2, 5, 4, 6];
-  const compiler = (x, w, h, T) => {
-    const loop = 9000, t = still ? 7000 : T % loop, f = Math.min(w / 18, 34), top = h * .14, mono = `600 ${f}px ui-monospace,Consolas,"Nirmala UI",monospace`;
-    x.globalAlpha = t > loop - 500 ? (loop - t) / 500 : 1;
-    x.fillStyle = 'rgba(7,10,26,.35)'; x.fillRect(w * .06, top - f * .9, w * .88, f * 2); x.font = mono; x.textBaseline = 'middle';
-    const n = Math.min(SRC.length, Math.floor(t / 90)); x.fillStyle = '#fff'; x.fillText(SRC.slice(0, n), w * .1, top + f * .1); if (n < SRC.length || (t / 400 | 0) % 2) { const cw = x.measureText(SRC.slice(0, n)).width; x.fillStyle = C.cyan; x.fillRect(w * .1 + cw + 3, top - f * .45, 3, f * .95); }
-    x.font = `500 ${Math.max(11, f * .38)}px Geologica,sans-serif`; x.fillStyle = 'rgba(255,255,255,.7)'; x.fillText('Read', w * .06, top - f * 1.35);
-    const tokY = top + f * 2.6; x.font = mono.replace(f + 'px', f * .8 + 'px'); const tw = TOK.map(([v]) => x.measureText(v).width + f * .7), sum = tw.reduce((m, n) => m + n), gp = (w * .88 - sum) / (TOK.length - 1); let ax_ = w * .06; const spots = TOK.map((k, i) => { const c_ = ax_ + tw[i] / 2; ax_ += tw[i] + gp; return [c_, tokY]; }); const gap = 0;
-    if (t > 1700) { x.fillText('Tokens', w * .06, tokY - f * 1.05);
-      TOK.forEach(([v, kind], i) => { const a = clamp((t - 1700 - i * 110) / 300); if (a <= 0) return; const [cx, cy] = spots[i]; x.globalAlpha = Math.min(x.globalAlpha, 1) * a; x.strokeStyle = kind === 'sign' ? C.cyan : '#fff'; x.lineWidth = 1.5; x.strokeRect(cx - tw[i] / 2, cy - f * .55 + (1 - a) * 12, tw[i], f * 1.1); x.fillStyle = '#fff'; x.font = mono.replace(f + 'px', f * .8 + 'px'); x.textAlign = 'center'; x.fillText(v, cx, cy + (1 - a) * 12); x.font = `500 ${Math.max(10, f * .32)}px Geologica,sans-serif`; x.fillStyle = 'rgba(255,255,255,.75)'; x.fillText(kind, cx, cy + f * .95); x.textAlign = 'left'; x.globalAlpha = t > loop - 500 ? (loop - t) / 500 : 1; }); }
-    if (t > 3300) { const ty = tokY + f * 2.2, th = h - ty - f, P = TREE.map(([u, d]) => [w * .1 + u * w * .78, ty + d * th / 3.4 + f * .4]); x.font = `500 ${Math.max(11, f * .38)}px Geologica,sans-serif`; x.fillStyle = 'rgba(255,255,255,.7)'; x.fillText('Tree', w * .06, ty - f * .3);
-      ORDER.forEach((tk, slot) => { const a = ease(clamp((t - 3300 - slot * 220) / 700)), [sx, sy] = spots[tk], [ex, ey] = P[slot], nx = lerp(sx, ex, a), ny = lerp(sy, ey, a), par = TREE[slot][2];
-        if (par >= 0 && a > .6) { const [qx, qy] = P[par], g = clamp((a - .6) / .4); x.strokeStyle = 'rgba(255,255,255,.8)'; x.lineWidth = 2; x.beginPath(); x.moveTo(qx, qy + f * .5); x.lineTo(lerp(qx, nx, g), lerp(qy + f * .5, ny - f * .5, g)); x.stroke(); }
-        const sign = TOK[tk][1] === 'sign'; x.fillStyle = sign ? C.cyan : '#fff'; x.font = mono.replace(f + 'px', f * .7 + 'px'); const pw = Math.max(f * 1.9, x.measureText(TOK[tk][0]).width + f * .9); x.beginPath(); x.roundRect(nx - pw / 2, ny - f * .5, pw, f, f * .5); x.fill(); x.fillStyle = C.ink; x.textAlign = 'center'; x.fillText(TOK[tk][0], nx, ny + 1); x.textAlign = 'left'; }); }
-    x.globalAlpha = 1;
-  };
-  /* map: the collector moves along the streets and each bin is picked up */
-  const ROUTE = [[.08, .2], [.4, .2], [.4, .48], [.72, .48], [.72, .2], [.92, .2], [.92, .8], [.56, .8], [.56, .62], [.2, .62], [.2, .86]], BINS = [[.26, .2], [.4, .36], [.6, .48], [.92, .42], [.76, .8], [.38, .62], [.2, .78]];
-  const map = (x, w, h, T) => {
-    const loop = 11000, t = still ? loop * .7 : T % loop, m = 30, W = w - m * 2, H = h - m * 2, P = ([u, v]) => [m + u * W, m + v * H];
-    x.strokeStyle = 'rgba(255,255,255,.14)'; x.lineWidth = 1; for (let i = 0; i <= 12; i++) { x.beginPath(); x.moveTo(m + i * W / 12, m); x.lineTo(m + i * W / 12, m + H); x.stroke(); x.beginPath(); x.moveTo(m, m + i * H / 12); x.lineTo(m + W, m + i * H / 12); x.stroke(); }
-    x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 9; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); ROUTE.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](...P(q))); x.stroke();
-    const seg = ROUTE.slice(1).map((q, i) => Math.hypot((q[0] - ROUTE[i][0]) * W, (q[1] - ROUTE[i][1]) * H)), total = seg.reduce((a, b) => a + b), go = clamp(t / (loop * .82)) * total;
-    let left = go, cx = 0, cy = 0; x.strokeStyle = C.cyan; x.lineWidth = 5; x.beginPath(); x.moveTo(...P(ROUTE[0]));
-    for (let i = 0; i < seg.length; i++) { const [ax, ay] = P(ROUTE[i]), [bx, by] = P(ROUTE[i + 1]), g = clamp(left / seg[i]); cx = lerp(ax, bx, g); cy = lerp(ay, by, g); x.lineTo(cx, cy); left -= seg[i]; if (left <= 0) break; } x.stroke();
-    BINS.forEach(q => { const [bx, by] = P(q); q.got = q.got && t > 200 ? true : Math.hypot(bx - cx, by - cy) < 16; const got = q.got;
-      x.fillStyle = got ? C.cyan : C.pink; x.beginPath(); x.arc(bx, by - 14, 8, Math.PI * .15, Math.PI * .85, true); x.lineTo(bx, by); x.closePath(); x.fill(); x.fillStyle = C.ink; x.beginPath(); x.arc(bx, by - 14, 3, 0, 7); x.fill(); });
-    if (t < 150) BINS.forEach(q => q.got = false);
-    const pulse = (T / 900) % 1; x.strokeStyle = `rgba(255,255,255,${1 - pulse})`; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, 8 + pulse * 22, 0, 7); x.stroke();
-    x.fillStyle = '#fff'; x.beginPath(); x.arc(cx, cy, 8, 0, 7); x.fill(); x.fillStyle = C.ink; x.beginPath(); x.arc(cx, cy, 3.5, 0, 7); x.fill();
-    x.font = '600 13px Geologica,sans-serif'; x.fillStyle = '#fff'; x.fillText('Collector', cx + 14, cy - 12); x.lineCap = 'butt';
-  };
-  /* pulse: a heart trace sweeps across */
-  const beat = u => { u %= 1; return u < .08 ? Math.sin(u / .08 * Math.PI) * .12 : u < .14 ? 0 : u < .17 ? -(u - .14) / .03 * .25 : u < .2 ? -.25 + (u - .17) / .03 * 1.25 : u < .23 ? 1 - (u - .2) / .03 * 1.4 : u < .26 ? -.4 + (u - .23) / .03 * .4 : u < .4 ? 0 : u < .52 ? Math.sin((u - .4) / .12 * Math.PI) * .22 : 0; };
-  const pulse = (x, w, h, T) => {
-    const mid = h * .5, amp = h * .26, sp = w / 2.6, head = still ? w * .8 : (T / 1000 * sp) % (w + 60);
-    x.strokeStyle = 'rgba(255,255,255,.1)'; x.lineWidth = 1; for (let X = 0; X < w; X += 24) { x.beginPath(); x.moveTo(X, 0); x.lineTo(X, h); x.stroke(); } for (let Y = 0; Y < h; Y += 24) { x.beginPath(); x.moveTo(0, Y); x.lineTo(w, Y); x.stroke(); }
-    x.lineWidth = 3; x.lineJoin = 'round'; x.shadowColor = C.cyan; x.shadowBlur = 14;
-    for (let X = 0; X < Math.min(head, w); X += 2) { const age = (head - X) / w, y = mid - beat((T / 1000 - (head - X) / sp) * 1.15) * amp; x.strokeStyle = `rgba(51,240,220,${clamp(1 - age * 1.1)})`; if (X) { x.beginPath(); x.moveTo(X - 2, x._py); x.lineTo(X, y); x.stroke(); } x._py = y; }
-    x.shadowBlur = 0; if (head < w) { const y = x._py; x.fillStyle = '#fff'; x.beginPath(); x.arc(head, y, 5, 0, 7); x.fill(); }
-    const s = 1 + Math.max(0, beat(T / 1000 * 1.15 - .02)) * .25, hx = w * .86, hy = h * .16; x.save(); x.translate(hx, hy); x.scale(s, s); x.fillStyle = C.pink; x.beginPath(); x.moveTo(0, 8); x.bezierCurveTo(-18, -4, -10, -18, 0, -8); x.bezierCurveTo(10, -18, 18, -4, 0, 8); x.fill(); x.restore();
-  };
-  const draw = { compiler, map, pulse };
-  const run = live(el, now => { const { x, w, h } = s; x.clearRect(0, 0, w, h); draw[pick](x, w, h, now - t0); });
-}
-
 /* ============ Academics: the timeline moves sideways; quick sort on bars ============ */
 {
   const sec = $('#academics'), track = $('.track', sec), line = $('.line', sec);

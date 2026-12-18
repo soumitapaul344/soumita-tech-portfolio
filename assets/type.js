@@ -45,7 +45,7 @@ const split = n => { let i = 0; const walk = document.createTreeWalker(n, NodeFi
 if (!still) {
   const eye = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; eye.unobserve(e.target); const t = titles.find(x => x.h === e.target); if (t) fontSoon.then(() => t.enter()); else e.target.classList.add('in'); }), { rootMargin: '0px 0px -7% 0px', threshold: .05 });
   $$('.col .lede,.col p:not(.say):not(.hint),.did li,.rows dt,.rows dd,.steps b,.steps span,.col h3').forEach(n => { if (n.closest('form') || n.querySelector('.btn') || n.classList.contains('reach') || n.closest('.picks')) return; split(n); eye.observe(n); });
-  $$('h1,h2').forEach(h => { h.classList.add('wait'); eye.observe(h); }); document.documentElement.classList.add('kinetic');
+  $$('.pj-text article p').forEach(split); $$('h1,h2').forEach(h => { h.classList.add('wait'); eye.observe(h); }); document.documentElement.classList.add('kinetic');
 }
 
 /* ---------- cursor lock ---------- */
