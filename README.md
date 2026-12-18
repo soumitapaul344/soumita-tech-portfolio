@@ -1,0 +1,11 @@
+# Soumita Paul Shama, tech portfolio
+
+Live: https://soumitapaul344.github.io/soumita-tech-portfolio/
+
+Static site in HTML, CSS and JavaScript, with no build step. To run it, use `python -m http.server 5506` in this folder and open http://127.0.0.1:5506/.
+
+- `index.html`: all the content
+- `assets/scenes.js`: the canvas scene for each section
+- `assets/tools3d.js`: the 3D sphere of tools (three.js)
+- `assets/type.js`: titles, scrolling text and the cursor
+- `assets/app.js`: menu and contact form
