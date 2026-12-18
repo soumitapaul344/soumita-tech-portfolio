@@ -13,55 +13,6 @@ const live = (el, draw, onShow) => { let on = false, id = 0, last = 0; const tic
   return { kick: () => { if (on && !id) id = requestAnimationFrame(tick); } }; };
 const pointer = (el, area = el) => { const p = { x: 0, y: 0, in: false, moved: 0 }; area.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); p.x = e.clientX - r.left; p.y = e.clientY - r.top; p.in = true; p.moved = performance.now(); }); area.addEventListener('pointerleave', () => p.in = false); return p; };
 
-/* ============ Home: my photo pulled out of streaks of its own light, then left clear ============ */
-{
-  const sec = $('#home'), el = $('[data-scene=home]'), cv = $('canvas', el), pic = $('.photo img', sec), gl = still ? null : cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
-  /* each thin lane of the picture has a moving edge: behind it the photo is finished, ahead of it one line of pixels is stretched across the page */
-  const FRAG = `precision highp float; uniform sampler2D tex; uniform vec2 res, crop, shift; uniform vec4 box; uniform vec3 mouse; uniform float dpr, t, out_, tall;
-  float hash(float n){ return fract(sin(n * 91.345) * 47453.5453); }
-  float soft(float n){ float i = floor(n), f = fract(n); f = f * f * (3. - 2. * f); return mix(hash(i), hash(i + 1.), f); }
-  vec3 photo(vec2 p){ return texture2D(tex, clamp(p, 0., 1.) * crop + shift).rgb; }
-  void main(){
-    vec2 px = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y) / dpr, p = (px - box.xy) / box.zw;
-    float side = tall > .5 ? px.x : px.y, along = tall > .5 ? p.y : 1. - p.x, across = tall > .5 ? p.x : p.y, lane = floor(side / 3.);
-    if (across < 0. || across > 1. || along < 0.) { gl_FragColor = vec4(0.); return; }
-    float n = soft(lane / 26.) * .62 + hash(lane) * .38, f = clamp(t * 1.55 - n * .55, 0., 1.); f = f * f * (3. - 2. * f);
-    float grow = smoothstep(0., .16, t), len = grow * (1. - f) * mix(1.1, 2.6, hash(lane + 7.)), ahead = along - f;
-    if (f >= 1. && along > 1.) { gl_FragColor = vec4(0.); return; }
-    /* a fast pointer drags the lanes near it, and they slide back */
-    float band = floor(px.y / 9.), dy = (px.y - mouse.y) / 80., slip = mouse.z * exp(-dy * dy) * (hash(band) * 1.5 - .25);
-    vec2 q = p; if (tall > .5) q.y = min(q.y, f); else q.x = max(q.x, 1. - f);
-    /* leaving the page: the picture runs down in threads */
-    float col = floor(px.x / 3.), cut = 1. - out_ * (1.15 + .7 * soft(col / 22.) + .35 * hash(col)), run = q.y - cut; if (out_ > 0. && run > 0.) q.y = max(cut, 0.);
-    float split = slip * .35 + (1. - smoothstep(0., .09, abs(ahead))) * (1. - step(1., f)) * .018;
-    vec2 s = vec2(slip, 0.), k = tall > .5 ? vec2(0., split) : vec2(split, 0.);
-    vec3 c = vec3(photo(q - s - k).r, photo(q - s).g, photo(q - s + k).b); float a = 1.;
-    if (ahead > 0.) { a = len > 0. ? 1. - smoothstep(0., len, ahead) : 0.; a *= a * (along > 1. ? .8 : 1.); c = mix(c, c * c * 1.5 + vec3(.02, .03, .12), .45); c += vec3(.2, .94, .86) * exp(-ahead * 46.) * .8; }
-    if (out_ > 0. && run > 0.) { c = mix(c, vec3(.36, .29, 1.), smoothstep(0., .8, run) * .55); c += vec3(.2, .94, .86) * exp(-run * 60.) * .45; }
-    gl_FragColor = vec4(min(c, 1.) * a, a);
-  }`;
-  let u = {}, ready = false, box = [0, 0, 1, 1], t0 = 0, slip = 0, lx = 0, my = 0, gone = -1, dirty = true, W = 0, H = 0, D = 1;
-  const compile = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
-  const setup = () => { const pr = gl.createProgram(); gl.attachShader(pr, compile(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }')); gl.attachShader(pr, compile(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return false;
-    gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'a'); const at = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
-    ['res', 'crop', 'shift', 'box', 'mouse', 'dpr', 't', 'out_', 'tall'].forEach(n => u[n] = gl.getUniformLocation(pr, n));
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v)); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, pic); return true; };
-  const size = () => { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h || !ready) return; W = w; H = h; D = Math.min(devicePixelRatio, narrow() ? 1.75 : 2); cv.width = Math.round(w * D); cv.height = Math.round(h * D); gl.viewport(0, 0, cv.width, cv.height);
-    const a = cv.getBoundingClientRect(), b = pic.getBoundingClientRect(); box = [b.left - a.left, b.top - a.top, b.width, b.height];
-    /* same crop as the plain picture: object-position 50% 22% */
-    const k = Math.max(b.width / pic.naturalWidth, b.height / pic.naturalHeight), cx = b.width / k / pic.naturalWidth, cy = b.height / k / pic.naturalHeight;
-    gl.uniform2f(u.res, cv.width, cv.height); gl.uniform1f(u.dpr, D); gl.uniform4f(u.box, ...box); gl.uniform2f(u.crop, cx, cy); gl.uniform2f(u.shift, (1 - cx) / 2, (1 - cy) * .22); gl.uniform1f(u.tall, box[2] > W * .8 ? 1 : 0); dirty = true; };
-  const play = () => { if (ready) { t0 = performance.now(); dirty = true; } };
-  if (gl) {
-    const run = live(el, (now, dt) => { if (!ready) return; const t = clamp((now - t0) / 2600), b = cv.getBoundingClientRect(), o = clamp((-b.top / (box[1] + box[3]) - .12) / .75); slip *= Math.exp(-dt * 5); if (Math.abs(slip) < .0004) slip = 0;
-      if (t < 1 || slip || o !== gone || dirty) { gl.uniform1f(u.t, t); gl.uniform1f(u.out_, o); gl.uniform3f(u.mouse, lx, my, slip); gl.drawArrays(gl.TRIANGLES, 0, 3); gone = o; dirty = t < 1 || !!slip; } });
-    pic.decode().catch(() => {}).then(() => { if (!pic.naturalWidth || !setup()) return; ready = true; size(); sec.classList.add('lit'); play(); new ResizeObserver(size).observe(cv); run.kick(); });
-    sec.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; const r = cv.getBoundingClientRect(), x = e.clientX - r.left; my = e.clientY - r.top; if (x > box[0] && lx) slip = clamp(slip + (x - lx) / box[2] * .35, -.16, .16); lx = x; });
-    $('.photo', sec).addEventListener('click', play);
-    cv.addEventListener('webglcontextlost', () => { ready = false; sec.classList.remove('lit'); });
-  }
-}
-
 /* ============ Skin Theory: the laptop opens, and the real store scrolls on its screen ============ */
 {
   const sec = $('#skintheory'), lap = $('.laptop', sec), img = $('.screen img', sec), scr = $('.screen', sec), steps = $$('.steps li', sec), stage = $('[data-scene=store]', sec);
@@ -70,7 +21,7 @@ const pointer = (el, area = el) => { const p = { x: 0, y: 0, in: false, moved: 0
   const tick = () => { id = 0; let moving = false; for (const k in cur) { cur[k] += (goal[k] - cur[k]) * (still ? 1 : .12); if (Math.abs(goal[k] - cur[k]) > .05) moving = true; }
     lap.style.setProperty('--lid', cur.lid.toFixed(2) + 'deg'); lap.style.setProperty('--rx', cur.rx.toFixed(2) + 'deg'); lap.style.setProperty('--ry', cur.ry.toFixed(2) + 'deg'); img.style.setProperty('--sy', cur.sy.toFixed(1) + 'px'); if (moving) ask(); };
   const ask = () => { if (!id) id = requestAnimationFrame(tick); };
-  const upd = () => { const r = sec._r; if (!r || r.bottom < -100 || r.top > innerHeight + 100) return; const vh = innerHeight, open = clamp((vh - r.top) / (vh * .9)), p = narrow() ? clamp((vh * .6 - r.top) / (r.height - vh * .3)) : sec._p, s = clamp((p - .06) / .86);
+  const upd = () => { const r = sec._r; if (!r || r.bottom < -100 || r.top > innerHeight + 100) return; const vh = innerHeight, open = window.Flow.on ? clamp(sec._e * 1.15 - .15) : clamp((vh - r.top) / (vh * .9)), p = narrow() ? clamp((vh * .6 - r.top) / (r.height - vh * .3)) : sec._p, s = clamp((p - .06) / .86);
     goal.lid = -88 * (1 - ease(open)) - 8 * (1 - open); goal.rx = 14 - 8 * open - ty * 4; goal.ry = -18 + 12 * open + tx * 7 + (s - .5) * 6; goal.sy = -(img.offsetHeight - scr.clientHeight) * s;
     const k = Math.min(3, Math.floor(s * 4.2)); steps.forEach((li, i) => li.classList.toggle('on', i === k || still)); ask(); };
   window.App.on(upd); upd();

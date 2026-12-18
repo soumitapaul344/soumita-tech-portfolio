@@ -12,7 +12,9 @@ const CELL = 32, STEP = [1, 4, 8, 16, 32], CORAL = '#FF5A43', titles = [];
 class Title {
   constructor(h){ this.h = h; this.cv = el('canvas', 'mosaic'); this.cv.setAttribute('aria-hidden', 'true'); this.on = false; this.live = 0; this.p = null; titles.push(this); }
   /* copy the laid out letters into a picture, then make coarser and coarser versions of it */
-  build(){
+  /* a section that is still turning would give wrong letter positions, so measure it flat */
+  build(){ const t = [this.h.closest('section'), this.h.closest('.roll')].filter(n => n?.style.transform), old = t.map(n => n.style.transform); t.forEach(n => n.style.transform = 'none'); const ok = this.make(); t.forEach((n, i) => n.style.transform = old[i]); return ok; }
+  make(){
     const h = this.h, d = Math.min(devicePixelRatio, 2), b = h.getBoundingClientRect(), cs = getComputedStyle(h), ink = getComputedStyle(h.parentElement).color, pad = CELL; this.cv.remove(); if (!b.width) return false;
     const w = this.w = Math.ceil((b.width + pad * 2) / CELL) * CELL, t = this.t = Math.ceil((b.height + pad * 2) / CELL) * CELL, full = document.createElement('canvas'); full.width = w * d; full.height = t * d;
     const x = full.getContext('2d'); x.scale(d, d); x.font = `${cs.fontWeight} ${cs.fontSize} Geologica, sans-serif`; x.fillStyle = ink; const up = x.measureText('H').fontBoundingBoxAscent, r = document.createRange(), walk = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
@@ -35,7 +37,7 @@ class Title {
     if (busy || this.p) this.go();
   }
 }
-$$('h1,h2').forEach(h => { const t = new Title(h); if (mouse && !still) { h.addEventListener('pointermove', e => { if (!t.c) return; const b = h.getBoundingClientRect(); t.p = [e.clientX - b.left + CELL, e.clientY - b.top + CELL]; t.go(); }); h.addEventListener('pointerleave', () => { t.p = null; t.go?.(); }); } });
+$$('h2').forEach(h => { const t = new Title(h); if (mouse && !still) { h.addEventListener('pointermove', e => { if (!t.c) return; const b = h.getBoundingClientRect(); t.p = [e.clientX - b.left + CELL, e.clientY - b.top + CELL]; t.go(); }); h.addEventListener('pointerleave', () => { t.p = null; t.go?.(); }); } });
 let wide = innerWidth, wait = 0; addEventListener('resize', () => { if (innerWidth === wide) return; wide = innerWidth; clearTimeout(wait); wait = setTimeout(() => titles.forEach(t => t.redo()), 160); });
 /* the real font came in late: draw the titles again with it */
 document.fonts.addEventListener('loadingdone', () => titles.forEach(t => t.redo()));
@@ -43,9 +45,9 @@ document.fonts.addEventListener('loadingdone', () => titles.forEach(t => t.redo(
 /* ---------- text: each word is a block first, then the word ---------- */
 const split = n => { let i = 0; const walk = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), all = []; while (walk.nextNode()) all.push(walk.currentNode); all.forEach(t => { const f = document.createDocumentFragment(); t.data.split(/([ \n\t]+)/).forEach(w => { if (!w.trim()) return f.append(w && ' '); const s = el('span', 'w'); s.textContent = w; s.style.setProperty('--i', Math.min(i++, 34)); f.append(s); }); t.replaceWith(f); }); };
 if (!still) {
-  const eye = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; eye.unobserve(e.target); const t = titles.find(x => x.h === e.target); if (t) fontSoon.then(() => t.enter()); else e.target.classList.add('in'); }), { rootMargin: '0px 0px -7% 0px', threshold: .05 });
+  const eye = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; eye.unobserve(e.target); window.Flow.seen(e.target, () => { const t = titles.find(x => x.h === e.target); if (t) fontSoon.then(() => t.enter()); else e.target.classList.add('in'); }); }), { rootMargin: '0px 0px -7% 0px', threshold: .05 });
   $$('.col .lede,.col p:not(.say):not(.hint),.did li,.rows dt,.rows dd,.steps b,.steps span,.col h3').forEach(n => { if (n.closest('form') || n.querySelector('.btn') || n.classList.contains('reach') || n.closest('.picks')) return; split(n); eye.observe(n); });
-  $$('.pj-text article p').forEach(split); $$('h1,h2').forEach(h => { h.classList.add('wait'); eye.observe(h); }); document.documentElement.classList.add('kinetic');
+  $$('.pj-text article p').forEach(split); $$('h2').forEach(h => { h.classList.add('wait'); eye.observe(h); }); document.documentElement.classList.add('kinetic');
 }
 
 /* ---------- cursor lock ---------- */
