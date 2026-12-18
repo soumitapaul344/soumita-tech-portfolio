@@ -30,6 +30,10 @@ menu.addEventListener('click', () => open(!nav.classList.contains('open'))); nav
 /* buttons fill from where the pointer enters */
 addEventListener('pointerover', e => { const b = e.target.closest?.('.btn'); if (!b) return; const r = b.getBoundingClientRect(); b.style.setProperty('--mx', e.clientX - r.left + 'px'); b.style.setProperty('--my', e.clientY - r.top + 'px'); });
 
+/* the two main buttons: letters become small blocks that can roll, and the button leans towards a nearby pointer */
+const ctas = $$('.cta'); ctas.forEach(b => { const s = $('span', b), t = s.textContent; b.setAttribute('aria-label', t); s.textContent = ''; [...t].forEach((c, i) => { if (c === ' ') return s.append('\u00a0'); const l = document.createElement('b'); l.textContent = l.dataset.c = c; l.style.setProperty('--i', i); s.append(l); }); });
+if (!still && matchMedia('(hover:hover) and (pointer:fine)').matches) ctas[0]?.closest('section').addEventListener('pointermove', e => ctas.forEach(b => { const r = b.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2, near = Math.abs(x) < r.width / 2 + 28 && Math.abs(y) < r.height / 2 + 34, set = (k, v) => b.style.setProperty(k, (near ? v : 0).toFixed(1) + 'px'); set('--tx', x * .09); set('--ty', y * .22); set('--ix', x * .035); set('--iy', y * .12); }));
+
 /* contact */
 const MAIL = 'soumitapaul344@gmail.com', KEY = '99b09cb6-c99e-4e63-8d08-b721167a609a', form = $('#cform'), send = $('[type=submit]', form), said = $('.say', form);
 $('#copy').addEventListener('click', e => { const b = e.currentTarget; navigator.clipboard?.writeText(MAIL).then(() => { b.textContent = 'Email copied'; setTimeout(() => b.textContent = 'Copy my email', 1800); }, () => location.href = 'mailto:' + MAIL); });

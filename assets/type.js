@@ -51,5 +51,5 @@ if (!still) {
 /* ---------- cursor lock ---------- */
 if (mouse && !still) { const k = el('div', 'lock'); k.setAttribute('aria-hidden', 'true'); k.innerHTML = '<i></i><i></i><i></i><i></i>'; document.body.append(k); let to = null;
   const fit = () => { if (!to) return; const b = to.getBoundingClientRect(); k.style.cssText = `transform:translate(${b.left - 7}px,${b.top - 7}px);width:${b.width + 14}px;height:${b.height + 14}px;color:${getComputedStyle(to.closest('section,header') || document.body).getPropertyValue('--accent')}`; };
-  addEventListener('pointerover', e => { const n = e.target.closest('a,button,input,textarea'); if (n === to) return; to = n; if (n) fit(); k.classList.toggle('on', !!n); }); addEventListener('scroll', () => { to = null; k.classList.remove('on'); }, { passive: true }); }
+  addEventListener('pointerover', e => { const n = e.target.closest('a:not(.cta),button,input,textarea'); if (n === to) return; to = n; if (n) fit(); k.classList.toggle('on', !!n); }); addEventListener('scroll', () => { to = null; k.classList.remove('on'); }, { passive: true }); }
 })();

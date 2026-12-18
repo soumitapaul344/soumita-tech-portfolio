@@ -61,6 +61,21 @@ section{--e:1}
 .btn:hover{color:var(--bg)}
 .btn:active{transform:scale(.97)}
 .btn.line{background:transparent;color:var(--fg);border-color:var(--fg)}
+.btn.line:hover{color:var(--bg)}
+/* the two main buttons: they lean towards the pointer, the letters roll over and the icon flies through */
+.cta{--cut:.95rem;display:inline-flex;align-items:stretch;min-height:3.6rem;background:var(--cyan);color:var(--ink);font-weight:750;font-size:1.1rem;line-height:1.2;text-decoration:none;clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)));transform:translate(var(--tx,0px),var(--ty,0px));transition:transform .45s var(--ease)}
+.cta.alt{background:var(--volt);color:#fff}
+.cta>span{display:block;align-self:center;padding:0 1.3rem 0 1.5rem;perspective:420px;white-space:nowrap}
+.cta b{position:relative;display:inline-block;font-weight:inherit;transform-style:preserve-3d;transform-origin:50% 50% -.6em;transition:transform .5s cubic-bezier(.3,1.35,.5,1) calc(var(--i)*22ms)}
+.cta b::after{content:attr(data-c);position:absolute;left:0;top:0;transform-origin:50% 50% -.6em;transform:rotateX(-90deg);opacity:0;transition:opacity .12s calc(var(--i)*22ms)}
+.cta i{display:grid;place-items:center;width:3.6rem;background:#fff;color:var(--ink);overflow:hidden;transition:width .4s var(--ease)}
+.cta.alt i{color:var(--volt)}
+.cta svg{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:square;stroke-linejoin:miter;transform:translate(var(--ix,0px),var(--iy,0px))}
+.cta:active{transform:translate(var(--tx,0px),var(--ty,0px)) scale(.96)}
+.cta:focus-visible{outline:none;box-shadow:inset 0 0 0 4px #fff}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.cta:hover b{transform:rotateX(90deg)}.cta:hover b::after{opacity:1}.cta:hover i{width:4.6rem}.cta:hover svg{animation:drop .55s var(--ease)}.cta.alt:hover svg{animation:fly .65s var(--ease)}}
+@keyframes drop{45%{transform:translateY(3.2rem)}46%{transform:translateY(-3.2rem)}}
+@keyframes fly{45%{transform:translate(3.4rem,-3.2rem) rotate(12deg)}46%{transform:translate(-3.4rem,3.2rem) rotate(-12deg)}}
 .btn:disabled{opacity:.6;cursor:progress}
 
 .did{display:grid;gap:.55rem}
@@ -115,6 +130,7 @@ section{--e:1}
 .deck.fold{height:260vh;padding-top:0;padding-bottom:0}
 .fold .deck-pin{position:sticky;top:0;height:100svh;padding-top:var(--top);display:flex;flex-direction:column;justify-content:center}
 .fold .cards{display:block;position:relative;height:min(64svh,36rem);perspective:none;transform-style:preserve-3d}
+.fold .cards{pointer-events:none}.fold .pc{pointer-events:auto}
 .fold .deck-pin{perspective:1700px;perspective-origin:50% 45%}
 .fold .pc{position:absolute;left:0;top:0;width:min(21.5vw,27rem);height:100%;transform-origin:0 50%;will-change:transform}
 #haorgrix .stage canvas{position:sticky;top:0;height:100svh}
@@ -225,3 +241,4 @@ h1.drawn,h2.drawn{-webkit-text-fill-color:transparent;color:var(--fg)}
   .track{transform:none!important;overflow-x:auto;padding-bottom:1rem;scroll-snap-type:x mandatory}.card{scroll-snap-align:start}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}section{clip-path:none!important;-webkit-mask:none!important;mask:none!important}}
+@media (max-width:420px){.cta{font-size:.95rem;min-height:3.2rem}.cta>span{padding:0 .7rem 0 .95rem}.cta i{width:2.5rem}.cta svg{width:1.2rem;height:1.2rem}.acts:has(.cta){gap:.6rem;flex-wrap:nowrap}}
