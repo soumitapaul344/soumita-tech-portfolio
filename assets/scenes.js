@@ -110,38 +110,6 @@ const pointer = (el, area = el) => { const p = { x: 0, y: 0, in: false, moved: 0
   }
 }
 
-/* ============ Research: a graph you can pull around; one poisoned fact spreads along the links ============ */
-{
-  const el = $('[data-scene=graph]'), cv = $('canvas', el), N = 26; let s, nodes = [], edges = [], hit = null, born = 0, drag = null;
-  const make = () => { nodes = Array.from({ length: N }, () => ({ x: rand(.2, .8) * s.w, y: rand(.2, .8) * s.h, vx: 0, vy: 0, deg: 0 })); edges = []; const has = new Set(), add = (i, j) => { const k = Math.min(i, j) + ':' + Math.max(i, j); if (i === j || has.has(k)) return; has.add(k); edges.push([i, j]); nodes[i].deg++; nodes[j].deg++; };
-    for (let i = 1; i < N; i++) add(i, Math.floor(Math.random() * i)); for (let n = 0; n < 12; n++) add(Math.floor(Math.random() * N), Math.floor(Math.random() * N)); };
-  s = fit(cv, () => { if (!nodes.length) make(); });
-  const near = (x, y) => nodes.reduce((b, n, i) => { const d = Math.hypot(n.x - x, n.y - y); return d < b.d ? { d, i } : b; }, { d: 36, i: -1 }).i;
-  const xy = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  cv.addEventListener('pointerdown', e => { const [x, y] = xy(e), i = near(x, y); if (i < 0) return; drag = i; cv.setPointerCapture(e.pointerId); run.kick(); });
-  cv.addEventListener('pointermove', e => { const [x, y] = xy(e); cv.style.cursor = drag !== null ? 'grabbing' : near(x, y) >= 0 ? 'grab' : ''; if (drag === null) return; nodes[drag].x = x; nodes[drag].y = y; run.kick(); });
-  addEventListener('pointerup', () => drag = null);
-  $('#poison').addEventListener('click', () => { const src = Math.floor(Math.random() * N), lvl = new Map([[src, 0]]), q = [src]; while (q.length) { const u = q.shift(); if (lvl.get(u) >= 3) continue; for (const [i, j] of edges) { const v = i === u ? j : j === u ? i : -1; if (v >= 0 && !lvl.has(v)) { lvl.set(v, lvl.get(u) + 1); q.push(v); } } }
-    hit = { lvl, at: performance.now() }; $('#poisonSay').textContent = `One false fact reached ${lvl.size - 1} of the other ${N - 1} within three links. This is a drawing of the idea, not a result.`; run.kick(); });
-  $('#clean').addEventListener('click', () => { hit = null; make(); born = performance.now(); $('#poisonSay').textContent = 'This graph is a drawing of the idea, not a result. Drag the points.'; run.kick(); });
-  const HOP = 650;
-  const run = live(el, (now, dt) => {
-    const { x, w, h } = s; if (!nodes.length) return;
-    if (!still) { for (let i = 0; i < N; i++) { const a = nodes[i]; for (let j = i + 1; j < N; j++) { const b = nodes[j], dx = a.x - b.x, dy = a.y - b.y, d2 = Math.max(80, dx * dx + dy * dy), f = 2600 / d2; a.vx += dx * f / Math.sqrt(d2); a.vy += dy * f / Math.sqrt(d2); b.vx -= dx * f / Math.sqrt(d2); b.vy -= dy * f / Math.sqrt(d2); } a.vx += (w / 2 - a.x) * .004; a.vy += (h / 2 - a.y) * .004; }
-      const L = Math.min(w, h) * .19; for (const [i, j] of edges) { const a = nodes[i], b = nodes[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, f = (d - L) * .02; a.vx += dx / d * f; a.vy += dy / d * f; b.vx -= dx / d * f; b.vy -= dy / d * f; }
-      nodes.forEach((n, i) => { if (i === drag) { n.vx = n.vy = 0; return; } n.vx *= .82; n.vy *= .82; n.x = clamp(n.x + n.vx, 14, w - 14); n.y = clamp(n.y + n.vy, 14, h - 14); }); }
-    const T = hit ? now - hit.at : 0, lv = i => hit?.lvl.get(i), on = i => hit && lv(i) !== undefined && T >= lv(i) * HOP, grow = still ? 1 : clamp((now - born) / 1400);
-    x.clearRect(0, 0, w, h); x.lineWidth = 1.4;
-    edges.forEach(([i, j], k) => { const a = nodes[i], b = nodes[j], g = clamp(grow * 1.6 - k / edges.length * .6); if (g <= 0) return; const bad = on(i) && on(j);
-      x.strokeStyle = bad ? C.pink : 'rgba(11,15,46,.28)'; x.setLineDash(bad ? [] : [3, 4]); x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(lerp(a.x, b.x, g), lerp(a.y, b.y, g)); x.stroke();
-      if (hit) for (const [u, v] of [[i, j], [j, i]]) { const lu = lv(u), lw = lv(v); if (lu === undefined || lw !== lu + 1) continue; const t = (T - lu * HOP) / HOP; if (t > 0 && t < 1) { const A = nodes[u], B = nodes[v]; x.fillStyle = C.pink; x.beginPath(); x.arc(lerp(A.x, B.x, t), lerp(A.y, B.y, t), 4, 0, 7); x.fill(); } } });
-    x.setLineDash([]);
-    nodes.forEach((n, i) => { const r = 5 + n.deg * 1.4, bad = on(i); x.fillStyle = bad ? C.pink : i % 5 === 0 ? C.navy : C.volt; x.beginPath(); x.arc(n.x, n.y, r * clamp(grow * 2), 0, 7); x.fill();
-      if (bad) { const t = (T - lv(i) * HOP) / 900; if (t < 1) { x.strokeStyle = `rgba(255,79,158,${1 - t})`; x.lineWidth = 2; x.beginPath(); x.arc(n.x, n.y, r + t * 34, 0, 7); x.stroke(); } }
-      if (bad && lv(i) === 0) { x.fillStyle = C.navy; x.font = '600 13px Geologica,sans-serif'; x.fillText('False fact', n.x + r + 6, n.y + 4); } });
-  }, () => { if (!born) born = performance.now(); });
-}
-
 /* ============ Academics: the timeline moves sideways; quick sort on bars ============ */
 {
   const sec = $('#academics'), track = $('.track', sec), line = $('.line', sec);

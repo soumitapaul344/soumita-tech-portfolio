@@ -15,7 +15,7 @@
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Geologica:wght,SHRP@100..900,0..100&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=14">
+<link rel="stylesheet" href="assets/style.css?v=15">
 </head>
 <body data-tone="ink">
 <a class="skip" href="#main">Skip to content</a>
@@ -106,18 +106,26 @@
 </section>
 
 <section id="research" data-tone="paper">
-  <div class="stage" data-scene="graph"><canvas role="img" aria-label="A graph of linked facts. You can drag the points."></canvas></div>
-  <div class="col">
-    <h2>Research</h2>
-    <p class="lede">Some AI systems answer from a graph of linked facts. My thesis asks how far one false fact can spread, and why.</p>
-    <p>We are building one shared benchmark for GraphRAG, LightRAG and HippoRAG 2, so the same attack can be compared on all three.</p>
-    <div class="acts"><button class="btn" type="button" id="poison">Poison one fact</button><button class="btn line" type="button" id="clean">Reset the graph</button></div>
-    <p class="say" id="poisonSay" aria-live="polite">This graph is a drawing of the idea, not a result. Drag the points.</p>
-    <dl class="rows">
+  <div class="pj flip">
+    <div class="pj-stage">
+      <canvas role="img" aria-label="Documents turn into a 3D map of linked facts. One changed word moves a link, and the answer becomes wrong."></canvas>
+      <div class="ask" aria-hidden="true"><p class="q">I am allergic to penicillin. Can I take amoxicillin?</p><p class="a wait"></p></div>
+      <div class="trio" aria-hidden="true"><div><b>GraphRAG</b><span>Reads a summary of each group of facts</span><em>Fooled?</em></div><div><b>LightRAG</b><span>Looks up the key words of the question</span><em>Fooled?</em></div><div><b>HippoRAG 2</b><span>Follows links out from the question</span><em>Fooled?</em></div></div>
+    </div>
+    <div class="pj-text">
+      <header class="col"><h2>Research</h2><p class="lede">My thesis is about how one false sentence can trick an AI. Scroll to see it happen.</p></header>
+      <article><h3>The AI reads first</h3><p>Some AI systems read a lot of documents before they answer anyone. They pick out the important words in every sentence.</p></article>
+      <article><h3>It makes a map of facts</h3><p>Each word becomes a point, and each fact becomes a link between two points. This map is called a knowledge graph.</p></article>
+      <article><h3>You ask a question</h3><p>The AI finds your words on the map and follows the links. Both links meet at penicillin, so it tells you to avoid the medicine.</p></article>
+      <article><h3>Someone changes one word</h3><p>An attacker edits one sentence in one document. It still reads well, so nobody notices. On the map, the link now goes to the wrong point. This is called poisoning.</p></article>
+      <article><h3>Same question, wrong answer</h3><p>The AI still works as it should. It trusts its map, and the map now has a lie in it. In health or law, an answer like this can hurt someone.</p><div class="acts"><button class="btn" type="button" id="poison">Put the true word back</button></div></article>
+      <article><h3>What we are testing</h3><p>Most studies try an attack on one system only. We give the same poisoned documents to three systems, then find out which ones are fooled and why.</p><ul class="bits"><li>3 attacks</li><li>1% and 5% poison</li><li>18 poisoned runs, 3 clean</li></ul></article>
+      <article><h3>What comes after</h3><p>We will use what we learn to design a new attack, and a defence that works on all three systems.</p><dl class="rows">
       <div><dt>Done</dt><dd>Review of 43 papers and the benchmark design</dd></div>
       <div><dt>In progress</dt><dd>Setting up the experiments</dd></div>
       <div><dt>Team</dt><dd>With S. D. Shachin and S. Sarker, advised by Prithwiraj Bhattacharjee</dd></div>
-    </dl>
+    </dl><small>The medicine story is an example to explain the idea. It is not a result or medical advice. Our experiments use HotpotQA, a public set of questions.</small></article>
+    </div>
   </div>
 </section>
 
@@ -201,13 +209,14 @@
 </section>
 </main>
 
-<script src="assets/type.js?v=14" defer></script>
-<script src="assets/app.js?v=14" defer></script>
-<script src="assets/scenes.js?v=14" defer></script>
+<script src="assets/type.js?v=15" defer></script>
+<script src="assets/app.js?v=15" defer></script>
+<script src="assets/scenes.js?v=15" defer></script>
 <script src="assets/three.min.js" defer></script>
 <script src="assets/tools3d.js?v=2" defer></script>
-<script src="assets/haor3d.js?v=14" defer></script>
-<script src="assets/projects.js?v=14" defer></script>
-<script src="assets/deck.js?v=14" defer></script>
+<script src="assets/haor3d.js?v=15" defer></script>
+<script src="assets/research.js?v=15" defer></script>
+<script src="assets/projects.js?v=15" defer></script>
+<script src="assets/deck.js?v=15" defer></script>
 </body>
 </html>
