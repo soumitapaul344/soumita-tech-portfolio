@@ -6,6 +6,7 @@ Static site in HTML, CSS and JavaScript, with no build step. To run it, use `pyt
 
 - `index.html`: all the content
 - `assets/scenes.js`: the canvas scene for each section
+- `assets/haor3d.js`: the HaorGrix opening, where the website turns into my photo (three.js)
 - `assets/tools3d.js`: the 3D sphere of tools (three.js)
 - `assets/type.js`: titles, scrolling text and the cursor
 - `assets/app.js`: menu and contact form

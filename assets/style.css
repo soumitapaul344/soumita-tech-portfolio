@@ -94,7 +94,25 @@ section{--e:1}
 .steps b{font-weight:700}
 
 /* HaorGrix: water under the text */
-#haorgrix .col{background:linear-gradient(90deg,var(--deep) 60%,transparent);padding:1.5rem 3rem 1.5rem 0;width:min(50%,42rem)}
+#haorgrix{display:block;padding:0}
+#haorgrix .col{background:linear-gradient(90deg,var(--deep) 60%,transparent);padding:4rem 3rem 9vh clamp(1.1rem,4vw,3.5rem);width:min(58%,48rem)}
+#haorgrix .stage canvas{position:sticky;top:0;height:100svh}
+/* opening: website on one side, then the same tiles become my photo */
+.hg{position:relative;z-index:2}
+.hg-pin>canvas{display:none}
+.hg article{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:4vw;align-items:center;padding:calc(var(--top) + 4vh) clamp(1.1rem,4vw,3.5rem) 5vh;min-height:100svh}
+.hg-pic{order:2;height:min(74svh,52rem);display:grid;place-items:center}
+.hg-pic img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.hg-text{display:grid;gap:1.3rem;justify-items:start}
+.hg-text h3{margin:0;font-size:clamp(2.2rem,4.4vw,5rem);font-weight:820;letter-spacing:-.035em;line-height:.95}
+.hg-text p:not(.lede){max-width:46ch}
+.hg.lit{height:330vh}
+.hg.lit .hg-pin{position:sticky;top:0;height:100svh}
+.hg.lit article{position:absolute;inset:0;min-height:0}
+.hg.lit img{opacity:0}
+.hg.lit article[inert]{pointer-events:none}
+.hg.lit .hg-pin>canvas{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.hg.lit .hg-text{position:relative;z-index:2;will-change:transform,opacity}
 
 /* projects */
 .picks{display:grid;width:100%;border-top:2px solid var(--fg)}
@@ -157,8 +175,9 @@ h1.drawn,h2.drawn{-webkit-text-fill-color:transparent;color:var(--fg)}
   .stage,#research .stage,#tools .stage{left:0;right:0;width:auto;top:var(--top);bottom:auto;height:44svh}
   .stage.full{top:0;height:100%}
   .col,#skintheory .col,#haorgrix .col{width:100%;margin:0;padding:0;background:none}
-  #haorgrix{padding-top:calc(var(--top) + 2rem)}
-  #haorgrix .col{background:rgb(11 16 54/.72);padding:1.2rem;margin:0 -.4rem;backdrop-filter:blur(2px)}
+  .hg article{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:1.2rem;padding:calc(var(--top) + 1rem) 1.1rem 1rem}
+  .hg-pic{order:0;height:40svh;flex:none}.hg-text{gap:.9rem}.hg.lit{height:290vh}
+  #haorgrix .col{background:rgb(11 16 54/.72);padding:1.4rem 1.1rem 4rem}
   h1{font-size:clamp(3rem,17vw,8rem)}h2{font-size:clamp(2.5rem,13vw,5.5rem)}
   #skintheory{height:auto}
   #skintheory .pin{position:relative;height:auto;display:block;padding:calc(var(--top) + 1rem) 1.1rem 4.5rem}
@@ -174,7 +193,7 @@ h1.drawn,h2.drawn{-webkit-text-fill-color:transparent;color:var(--fg)}
   .card::before{left:calc(-2rem - 0px);top:1.8rem;transform:translateX(0)}
 }
 @media (max-width:480px){.half{grid-template-columns:1fr}.rows div{grid-template-columns:1fr}}
-@media (max-height:520px) and (min-width:621px){h1{font-size:clamp(2.4rem,7vw,5rem)}h2{font-size:3rem}.lede{font-size:1.05rem}.col{gap:.8rem}.steps li{padding:.4rem 0}.card{padding:1rem}.yr{font-size:3rem}}
+@media (max-height:520px) and (min-width:621px){.hg article{grid-template-rows:minmax(0,1fr);padding-top:calc(var(--top) + .8rem);padding-bottom:.8rem}.hg-pic{height:calc(100svh - var(--top) - 1.6rem)}.hg-text{gap:.55rem}.hg-text h3{font-size:1.7rem}.hg-text p:not(.lede){font-size:.85rem;line-height:1.45}.hg-text .btn{padding:.5rem .9rem}h1{font-size:clamp(2.4rem,7vw,5rem)}h2{font-size:3rem}.lede{font-size:1.05rem}.col{gap:.8rem}.steps li{padding:.4rem 0}.card{padding:1rem}.yr{font-size:3rem}}
 /* medium screens: store steps stack */
 @media (max-width:1280px) and (min-width:901px),(max-width:1280px) and (orientation:landscape){.steps li{grid-template-columns:1fr;gap:.15rem;padding:.55rem 0}.steps span{font-size:.92rem}#skintheory .col{width:min(42%,32rem)}}
 /* short screens: nothing pinned */

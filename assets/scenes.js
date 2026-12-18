@@ -84,6 +84,7 @@ const pointer = (el, area = el) => { const p = { x: 0, y: 0, in: false, moved: 0
   const drop = (x, y, r = 2, f = 220) => { const gx = Math.round(x / s.w * gw), gy = Math.round(y / s.h * gh); for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const X = gx + i, Y = gy + j; if (X > 0 && Y > 0 && X < gw - 1 && Y < gh - 1 && i * i + j * j <= r * r) a[Y * gw + X] += f * (1 - Math.hypot(i, j) / (r + 1)); } };
   let px = -1, py = -1; sec.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; if (px >= 0 && Math.hypot(x - px, y - py) > 6) drop(x, y, 2, 90); px = x; py = y; run.kick(); });
   sec.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(); drop(e.clientX - r.left, e.clientY - r.top, 5, 900); });
+  window.App.splash = () => { const n = narrow() ? 2 : 4; for (let i = 0; i < n; i++) drop(rand(s.w * .45, s.w * .95), rand(s.h * .2, s.h * .85), narrow() ? 3 : 4, narrow() ? 260 : 480); };
   const run = live(el, now => {
     if (!a) return; const { x, w, h } = s;
     if (!shown) { shown = true; drop(w * .5, 6, 6, 1600); }
