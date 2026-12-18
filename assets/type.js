@@ -37,6 +37,8 @@ class Title {
 }
 $$('h1,h2').forEach(h => { const t = new Title(h); if (mouse && !still) { h.addEventListener('pointermove', e => { if (!t.c) return; const b = h.getBoundingClientRect(); t.p = [e.clientX - b.left + CELL, e.clientY - b.top + CELL]; t.go(); }); h.addEventListener('pointerleave', () => { t.p = null; t.go?.(); }); } });
 let wide = innerWidth, wait = 0; addEventListener('resize', () => { if (innerWidth === wide) return; wide = innerWidth; clearTimeout(wait); wait = setTimeout(() => titles.forEach(t => t.redo()), 160); });
+/* the real font came in late: draw the titles again with it */
+document.fonts.addEventListener('loadingdone', () => titles.forEach(t => t.redo()));
 
 /* ---------- text: each word is a block first, then the word ---------- */
 const split = n => { let i = 0; const walk = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), all = []; while (walk.nextNode()) all.push(walk.currentNode); all.forEach(t => { const f = document.createDocumentFragment(); t.data.split(/([ \n\t]+)/).forEach(w => { if (!w.trim()) return f.append(w && ' '); const s = el('span', 'w'); s.textContent = w; s.style.setProperty('--i', Math.min(i++, 34)); f.append(s); }); t.replaceWith(f); }); };
